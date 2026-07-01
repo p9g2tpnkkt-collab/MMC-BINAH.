@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Concrete Mud Map Register</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --panel: #ffffff;
+      --ink: #202833;
+      --muted: #66727f;
+      --line: #d8dde3;
+      --line-dark: #aeb7c2;
+      --navy: #243447;
+      --navy-dark: #1b2735;
+      --danger: #9b1c1c;
+      --success: #166534;
+      --warning: #8a4b08;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      border: 1px solid #c8ced6;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+      padding: 9px 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    button {
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--navy);
+      border-color: var(--line-dark);
+    }
+
+    .danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #c7a1a1;
+    }
+
+    .success {
+      background: #fff;
+      color: var(--success);
+      border-color: #9dc7a8;
+    }
+
+    .warning {
+      background: #fff;
+      color: var(--warning);
+      border-color: #c7ad7f;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .topbar {
+      background: var(--navy-dark);
+      color: white;
+      padding: 14px 16px;
+      border-bottom: 1px solid #121923;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: .1px;
+    }
+
+    .topbar .sub {
+      color: #b6c0ca;
+      font-size: 11px;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .topbar button {
+      min-height: 36px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--navy-dark);
+    }
+
+    .page {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .pad {
+      padding: 14px;
+    }
+
+    .eyebrow {
+      color: #73808d;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 650;
+      margin: 0;
+    }
+
+    p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.4;
+      font-size: 13px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .big-action {
+      min-height: 46px;
+      font-size: 14px;
+    }
+
+    .small-text, .note {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #eceff2;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .small-button {
+      min-height: 34px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .job-list {
+      border: 1px solid #e0e4e8;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .job-card {
+      padding: 12px;
+      border-bottom: 1px solid #e0e4e8;
+      display: grid;
+      gap: 10px;
+    }
+
+    .job-card:last-child {
+      border-bottom: 0;
+    }
+
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+    }
+
+    .job-title {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .job-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .job-count {
+      white-space: nowrap;
+      background: #f4f5f7;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .job-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .job-actions button {
+      min-height: 36px;
+      padding: 7px 8px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 5px;
+    }
+
+    label {
+      color: #394654;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .upload-box {
+      border: 1px dashed #aeb7c2;
+      border-radius: 4px;
+      background: #fafbfc;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .preview-box {
+      display: none;
+      max-height: 430px;
+      overflow: auto;
+      background: #e1e5ea;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    .preview-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+
+    .pdf-controls {
+      display: none;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-controls button {
+      min-height: 36px;
+      font-size: 12px;
+    }
+
+    .pdf-controls span {
+      text-align: center;
+      color: #394654;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .notice {
+      display: none;
+      padding: 10px;
+      border-radius: 4px;
+      background: #fffbeb;
+      border: 1px solid #e3c378;
+      color: #7c4b00;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .work-layout {
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .work-toolbar {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tool-grid, .mini-actions, .preset-grid {
+      display: grid;
+      gap: 6px;
+    }
+
+    .tool-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tool {
+      min-height: 44px;
+      font-size: 13px;
+    }
+
+    .tool.active, .mini-actions button.active, .mpa-pill.active {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .mini-actions {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .mini-actions button {
+      min-height: 36px;
+      padding: 7px 6px;
+      font-size: 12px;
+    }
+
+    .quick-mpa, .legend-box {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px;
+      background: #fafbfc;
+    }
+
+    .toolbar-label {
+      color: #394654;
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 7px;
+    }
+
+    .preset-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .mpa-pill {
+      min-height: 34px;
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .legend-item {
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #394654;
+    }
+
+    .legend-swatch {
+      width: 28px;
+      height: 18px;
+      border: 1px solid rgba(31,41,51,.35);
+      border-radius: 3px;
+    }
+
+    .filter-row {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .map-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+    }
+
+    .map-head strong {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .map-head span {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .map-scroll {
+      background: #cfd4da;
+      padding: 10px;
+      overflow: auto;
+      min-height: 420px;
+      max-height: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+
+    #mapStage {
+      position: relative;
+      min-height: 420px;
+      transform-origin: top left;
+    }
+
+    #mapCanvas {
+      position: relative;
+      margin: 0;
+      min-height: 420px;
+      background: #fff;
+      border: 1px solid #9ca5af;
+      overflow: hidden;
+      touch-action: pan-x pan-y;
+      transform-origin: top left;
+    }
+
+    #mapImg {
+      display: none;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      vertical-align: top;
+    }
+
+    .blank-plan {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-weight: 650;
+      background:
+        linear-gradient(#f9fafb 24px, transparent 24px),
+        linear-gradient(90deg, #f9fafb 24px, transparent 24px);
+      background-size: 25px 25px;
+    }
+
+    #drawOverlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    #drawPreviewPath {
+      fill: rgba(96, 165, 250, .18);
+      stroke: rgba(0, 0, 0, .9);
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .marker {
+      position: absolute;
+      transform-origin: center center;
+      border: 1.1px solid rgba(0,0,0,.9);
+      background-color: rgba(96,165,250,.18);
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+      cursor: grab;
+      z-index: 10;
+      touch-action: none;
+      padding: 2px;
+    }
+
+    .marker.selected {
+      outline: 2px solid #111820;
+      outline-offset: 3px;
+      z-index: 30;
+    }
+
+    .shape-slab { border-radius: 3px; }
+    .shape-wall { border-radius: 2px; }
+    .shape-column { border-radius: 2px; }
+
+    .marker.freeform-marker {
+      border: none !important;
+      background: transparent !important;
+      padding: 0;
+    }
+
+    .marker svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .marker-label-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .marker-inner {
+      width: 100%;
+      line-height: 1.05;
+      pointer-events: none;
+      font-weight: 750;
+    }
+
+    .marker-order { font-size: 16px; }
+    .marker-truck { margin-top: 1px; font-size: 12px; }
+    .marker-mpa { margin-top: 1px; font-size: 10px; color: #394654; }
+
+    .register-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+    }
+
+    .register-head h2 {
+      font-size: 16px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .truck-list {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      background: #f7f8fa;
+    }
+
+    .truck-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .truck-card.selected {
+      border-color: var(--navy);
+      box-shadow: inset 3px 0 0 var(--navy);
+    }
+
+    .truck-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 8px;
+    }
+
+    .truck-left {
+      display: flex;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .badge {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      border-radius: 3px;
+      flex: 0 0 auto;
+    }
+
+    .truck-type {
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .truck-status {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .card-actions button {
+      min-height: 30px;
+      padding: 5px 7px;
+      font-size: 11px;
+    }
+
+    .truck-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .truck-fields .full {
+      grid-column: 1 / -1;
+    }
+
+    .left-btn {
+      align-self: end;
+      min-height: 42px;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .color-row input[type="color"] {
+      min-height: 42px;
+      padding: 4px;
+    }
+
+    .color-row button {
+      min-height: 42px;
+      padding: 7px 9px;
+    }
+
+    .export-grid {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+
+    .export-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #111820;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      z-index: 5000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .map-only .topbar,
+    .map-only .work-toolbar,
+    .map-only .register-card,
+    .map-only .map-head {
+      display: none !important;
+    }
+
+    .map-only .work-layout {
+      padding: 0;
+      gap: 0;
+    }
+
+    .map-only .card {
+      border: 0;
+      border-radius: 0;
+    }
+
+    .map-only .map-scroll {
+      min-height: 100vh;
+      height: 100vh;
+      max-height: none;
+      padding: 6px;
+    }
+
+    .map-only #mapStage,
+    .map-only #mapCanvas {
+      min-height: calc(100vh - 12px);
+    }
+
+    .floating-map-exit {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 4000;
+      min-height: 36px;
+      font-size: 12px;
+      background: rgba(255,255,255,.95);
+      border: 1px solid var(--line-dark);
+    }
+
+    .map-only .floating-map-exit {
+      display: block;
+    }
+
+    @media (min-width: 760px) {
+      .action-row { grid-template-columns: 220px 180px; }
+      .work-layout { grid-template-columns: 1fr 360px; align-items: start; }
+      .work-toolbar { grid-column: 1 / -1; }
+      .register-card { grid-column: 2; grid-row: 2; }
+      .map-card { grid-column: 1; grid-row: 2; }
+    }
+
+
+    .print-table-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 6000;
+      background: #f4f5f7;
+      color: #111820;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .print-table-overlay.active {
+      display: block;
+    }
+
+    .print-table-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      background: #ffffff;
+      border-bottom: 1px solid #d8dde3;
+    }
+
+    .print-table-toolbar button {
+      min-height: 38px;
+      font-size: 13px;
+    }
+
+    .print-table-panel {
+      margin: 12px;
+      background: #ffffff;
+      border: 1px solid #d8dde3;
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .print-table-panel h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .print-table-panel p {
+      margin: 0 0 14px;
+      color: #65717f;
+      font-size: 13px;
+    }
+
+    .print-table-panel table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: white;
+    }
+
+    .print-table-panel th,
+    .print-table-panel td {
+      border: 1px solid #9ca5af;
+      padding: 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .print-table-panel th {
+      background: #eef1f4;
+      font-weight: 650;
+    }
+
+
+    @media print {
+      body { background: white; }
+      .topbar, .work-toolbar, .register-card, .floating-map-exit { display: none !important; }
+      .work-layout { padding: 0; }
+      .card { border: 0; }
+      .map-scroll { background: white; padding: 0; overflow: visible; }
+      #mapCanvas { border: 0; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <section id="homeScreen" class="screen active">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>Concrete Mud Map Register</h1>
+          <div class="sub">Local browser storage · PDF/Image markup · Truck log export</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="card">
+        <div class="pad">
+          <div class="eyebrow">Site tool</div>
+          <h2>Job register</h2>
+          <p>Open an existing mud map or create a new pour record.</p>
+          <div class="action-row">
+            <button class="primary big-action" onclick="startNewJob()">New mud map</button>
+            <button class="secondary big-action" onclick="document.getElementById('backupInput').click()">Import backup</button>
+          </div>
+          <input id="backupInput" type="file" accept="application/json" style="display:none" />
+          <div class="note">
+            Data is saved to this phone/browser. Export a backup before clearing Safari data or changing devices.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pad">
+          <div class="section-title">
+            <div>
+              <div class="eyebrow">Saved work</div>
+              <h2>Mud maps</h2>
+            </div>
+            <button class="secondary small-button" onclick="renderHome()">Refresh</button>
+          </div>
+          <div id="jobList" class="job-list">
+            <div class="empty-state">Loading saved mud maps...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="newScreen" class="screen">
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1>New Mud Map</h1>
+          <div class="sub">Upload a PDF drawing or image before starting.</div>
+        </div>
+        <button onclick="goHome()">Home</button>
+      </div>
+    </div>
+
+    <div class="page">
+      <div class="card">
+        <div class="pad">
+          <div class="form-grid">
+            <div class="field">
+              <label>Job name</label>
+              <input id="newName" placeholder="e.g. B2 Pour 3 Mud Map" />
+            </div>
+
+            <div class="field">
+              <label>Project</label>
+              <input id="newProject" placeholder="Auburn Village Stage 2" />
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label>Date</label>
+                <input id="newDate" type="date" />
+              </div>
+              <div class="field">
+                <label>Area / Pour</label>
+                <input id="newArea" placeholder="B2 Pour 3" />
+              </div>
+            </div>
+
+            <div class="two">
+              <div class="field">
+                <label>Default MPa</label>
+                <select id="newMpa">
+                  <option value="">Select MPa</option>
+                  <option value="20">20 MPa</option>
+                  <option value="25">25 MPa</option>
+                  <option value="32">32 MPa</option>
+                  <option value="40">40 MPa</option>
+                  <option value="50">50 MPa</option>
+                  <option value="65">65 MPa</option>
+                  <option value="80">80 MPa</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Supplier</label>
+                <input id="newSupplier" placeholder="e.g. Boral" />
+              </div>
+            </div>
+
+            <div class="upload-box">
+              <div>
+                <strong>Drawing file</strong>
+                <div class="small-text">PDF or image. For PDFs, select the page before creating the mud map.</div>
+              </div>
+              <input id="newFile" type="file" accept="application/pdf,image/*" />
+              <div id="pdfNotice" class="notice"></div>
+              <div id="pdfControls" class="pdf-controls">
+                <button onclick="changePdfPage(-1)">Previous</button>
+                <span id="pdfPageText">Page 1 / 1</span>
+                <button onclick="changePdfPage(1)">Next</button>
+              </div>
+              <div id="previewBox" class="preview-box">
+                <img id="previewImg" alt="Drawing preview" />
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="primary big-action" onclick="createJob()">Create mud map</button>
+              <button class="secondary big-action" onclick="goHome()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workScreen" class="screen">
+    <button id="mapExitButton" class="floating-map-exit" onclick="toggleMapOnlyMode()">Exit map</button>
+
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1 id="workTitle">Mud Map</h1>
+          <div id="workSub" class="sub"></div>
+        </div>
+        <button onclick="goHome()">Home</button>
+      </div>
+    </div>
+
+    <div class="work-layout">
+      <section class="work-toolbar">
+        <div class="tool-grid">
+          <button id="tool-slab" class="tool active" onclick="setTool('slab')">Slab</button>
+          <button id="tool-wall" class="tool" onclick="setTool('wall')">Wall</button>
+          <button id="tool-column" class="tool" onclick="setTool('column')">Column</button>
+        </div>
+
+        <div class="mini-actions">
+          <button id="undoBtn" onclick="undoAction()">Undo</button>
+          <button id="redoBtn" onclick="redoAction()">Redo</button>
+          <button onclick="duplicateSelectedMarker()">Copy</button>
+          <button id="snapBtn" onclick="toggleSnapGrid()">Snap Off</button>
+          <button onclick="rotateSelected()">Rotate</button>
+          <button onclick="resizeSelected(1.15)">Bigger</button>
+          <button onclick="resizeSelected(0.85)">Smaller</button>
+          <button onclick="saveSelectedSize()">Save Size</button>
+          <button class="danger" onclick="deleteSelectedMarker()">Delete</button>
+        </div>
+
+        <div class="quick-mpa">
+          <div class="toolbar-label">Quick MPa</div>
+          <div class="preset-grid">
+            <button class="mpa-pill" data-mpa-btn="" onclick="applyMpaPreset('')">None</button>
+            <button class="mpa-pill" data-mpa-btn="20" onclick="applyMpaPreset('20')" style="background:#86efac;">20</button>
+            <button class="mpa-pill" data-mpa-btn="25" onclick="applyMpaPreset('25')" style="background:#4ade80;">25</button>
+            <button class="mpa-pill" data-mpa-btn="32" onclick="applyMpaPreset('32')" style="background:#fde047;">32</button>
+            <button class="mpa-pill" data-mpa-btn="40" onclick="applyMpaPreset('40')" style="background:#60a5fa;">40</button>
+            <button class="mpa-pill" data-mpa-btn="50" onclick="applyMpaPreset('50')" style="background:#fb923c;">50</button>
+            <button class="mpa-pill" data-mpa-btn="65" onclick="applyMpaPreset('65')" style="background:#f472b6;">65</button>
+            <button class="mpa-pill" data-mpa-btn="80" onclick="applyMpaPreset('80')" style="background:#a78bfa;">80</button>
+          </div>
+          <div class="small-text" id="defaultMpaText" style="margin-top:8px;">Default MPa: None</div>
+        </div>
+
+        <div class="quick-mpa">
+          <div class="toolbar-label">MPa filter</div>
+          <div class="filter-row">
+            <div class="field">
+              <label>Filter by MPa</label>
+              <select id="filterMpaSelect" onchange="setMpaFilter(this.value)">
+                <option value="">All MPa</option>
+                <option value="20">20 MPa</option>
+                <option value="25">25 MPa</option>
+                <option value="32">32 MPa</option>
+                <option value="40">40 MPa</option>
+                <option value="50">50 MPa</option>
+                <option value="65">65 MPa</option>
+                <option value="80">80 MPa</option>
+                <option value="none">No MPa</option>
+              </select>
+            </div>
+            <button class="secondary" onclick="setMpaFilter('')">Clear</button>
+          </div>
+        </div>
+
+        <button class="primary" onclick="toggleMapOnlyMode()">Open map only</button>
+      </section>
+
+      <section class="card map-card">
+        <div class="map-head">
+          <strong>Tap drawing to add box</strong>
+          <span id="truckCount">0 trucks</span>
+        </div>
+        <div id="mapScroll" class="map-scroll">
+          <div id="mapStage">
+            <div id="mapCanvas">
+              <img id="mapImg" alt="Mud map drawing" />
+              <div id="blankPlan" class="blank-plan">No drawing loaded.</div>
+              <svg id="drawOverlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="drawPreviewPath" d="" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card register-card">
+        <div class="register-head">
+          <div>
+            <h2>Truck Register</h2>
+            <div class="meta">Time in is automatic. LEFT stamps time out. Both remain editable.</div>
+          </div>
+          <button class="secondary" onclick="saveCurrentJob(true)">Save</button>
+        </div>
+
+        <div id="truckCards" class="truck-list"></div>
+
+        <div class="export-grid">
+          <button class="success" onclick="exportCSV()">Export CSV</button>
+          <button class="secondary" onclick="exportMarkedImage()">Export marked map image</button>
+          <button class="primary" onclick="window.print()">Print / Save map as PDF</button>
+          <div class="export-two">
+            <button class="secondary" onclick="openPrintableTable()">Printable table</button>
+            <button class="secondary" onclick="exportBackup()">Export backup</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+
+  <div id="printTableOverlay" class="print-table-overlay" aria-hidden="true">
+    <div class="print-table-toolbar">
+      <button class="secondary" onclick="closePrintableTable()">Back to mud map</button>
+      <button class="primary" onclick="window.print()">Print</button>
+    </div>
+    <div id="printTableContent" class="print-table-panel"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DB_NAME = "ConcreteMudMapAppDB";
+    const DB_VERSION = 1;
+    const STORE = "jobs";
+    const SHAPES = {
+      slab: { name: "Slab", w: 210, h: 150, rotate: 0 },
+      wall: { name: "Wall", w: 34, h: 125, rotate: 0 },
+      column: { name: "Column", w: 34, h: 48, rotate: 0 }
+    };
+
+    let db = null;
+    let jobs = [];
+    let currentJob = null;
+    let activeTool = "slab";
+    let selectedMarkerId = null;
+    let dragState = null;
+    let historyStack = [];
+    let redoStack = [];
+    let snapToGrid = false;
+    let currentFilterMpa = "";
+    let mapZoom = 1;
+    let pinchState = null;
+    let freeformDrawState = null;
+    let suppressNextCanvasClick = false;
+    let mapOnlyMode = false;
+    let canvasTapState = null;
+
+    let draftImageData = "";
+    let draftImageWidth = 1200;
+    let draftImageHeight = 800;
+    let draftSourceType = "";
+    let draftPdfDoc = null;
+    let draftPdfPage = 1;
+    let draftPdfTotal = 0;
+
+    const homeScreen = document.getElementById("homeScreen");
+    const newScreen = document.getElementById("newScreen");
+    const workScreen = document.getElementById("workScreen");
+    const mapScroll = document.getElementById("mapScroll");
+    const mapStage = document.getElementById("mapStage");
+    const mapCanvas = document.getElementById("mapCanvas");
+    const mapImg = document.getElementById("mapImg");
+    const blankPlan = document.getElementById("blankPlan");
+    const drawOverlay = document.getElementById("drawOverlay");
+    const drawPreviewPath = document.getElementById("drawPreviewPath");
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = event => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains(STORE)) {
+            database.createObjectStore(STORE, { keyPath: "id" });
+          }
+        };
+        request.onsuccess = () => {
+          db = request.result;
+          resolve();
+        };
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function txStore(mode = "readonly") {
+      return db.transaction(STORE, mode).objectStore(STORE);
+    }
+
+    function dbGetAll() {
+      return new Promise((resolve, reject) => {
+        const request = txStore().getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function dbGet(id) {
+      return new Promise((resolve, reject) => {
+        const request = txStore().get(id);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function dbPut(job) {
+      return new Promise((resolve, reject) => {
+        const request = txStore("readwrite").put(job);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function dbDelete(id) {
+      return new Promise((resolve, reject) => {
+        const request = txStore("readwrite").delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function uid() {
+      return "job_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function nowHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function showScreen(name) {
+      homeScreen.classList.toggle("active", name === "home");
+      newScreen.classList.toggle("active", name === "new");
+      workScreen.classList.toggle("active", name === "work");
+    }
+
+    function getTypeBaseColor(type) {
+      return ({ slab: "#34d399", wall: "#facc15", column: "#f472b6" })[type] || "#60a5fa";
+    }
+
+    function getMpaColor(mpa, type) {
+      const colors = {
+        "20": "#86efac",
+        "25": "#4ade80",
+        "32": "#fde047",
+        "40": "#60a5fa",
+        "50": "#fb923c",
+        "65": "#f472b6",
+        "80": "#a78bfa"
+      };
+      return colors[String(mpa || "")] || getTypeBaseColor(type);
+    }
+
+    function getMarkerColor(marker) {
+      return marker.color || getMpaColor(marker.mpa, marker.type);
+    }
+
+    function normalizeHex(hex) {
+      const raw = String(hex || "").trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw;
+      if (/^#[0-9a-fA-F]{3}$/.test(raw)) {
+        return "#" + raw.slice(1).split("").map(c => c + c).join("");
+      }
+      return "#60a5fa";
+    }
+
+    function hexToRgba(hex, alpha) {
+      const safe = normalizeHex(hex);
+      const r = parseInt(safe.slice(1, 3), 16);
+      const g = parseInt(safe.slice(3, 5), 16);
+      const b = parseInt(safe.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getTextureStyle(type, color) {
+      const tone = hexToRgba(color, .32);
+      if (type === "wall") {
+        return { image: `repeating-linear-gradient(0deg, ${tone} 0 2px, transparent 2px 8px)`, size: "auto" };
+      }
+      if (type === "column") {
+        return { image: `radial-gradient(circle at 4px 4px, ${tone} 0 1.4px, transparent 1.6px)`, size: "10px 10px" };
+      }
+      return { image: `repeating-linear-gradient(135deg, ${tone} 0 2px, transparent 2px 10px)`, size: "auto" };
+    }
+
+    function applyZoom(keepCenter = false, focalClient = null, previousZoom = null) {
+      const baseWidth = parseFloat(mapCanvas.dataset.baseWidth || mapCanvas.getBoundingClientRect().width || 390);
+      const baseHeight = parseFloat(mapCanvas.dataset.baseHeight || mapCanvas.getBoundingClientRect().height || 420);
+      const oldZoom = previousZoom || mapZoom || 1;
+
+      let contentX = null;
+      let contentY = null;
+      let midX = 0;
+      let midY = 0;
+
+      if (keepCenter && focalClient) {
+        const rect = mapScroll.getBoundingClientRect();
+        midX = focalClient.x - rect.left;
+        midY = focalClient.y - rect.top;
+        contentX = (mapScroll.scrollLeft + midX) / Math.max(oldZoom, .01);
+        contentY = (mapScroll.scrollTop + midY) / Math.max(oldZoom, .01);
+      }
+
+      mapCanvas.style.transform = `scale(${mapZoom})`;
+      mapStage.style.width = Math.max(baseWidth * mapZoom, mapScroll.clientWidth - 20) + "px";
+      mapStage.style.height = Math.max(baseHeight * mapZoom, 420) + "px";
+
+      if (keepCenter && focalClient && contentX !== null) {
+        mapScroll.scrollLeft = contentX * mapZoom - midX;
+        mapScroll.scrollTop = contentY * mapZoom - midY;
+      }
+    }
+
+    function applyCanvasDisplaySize(job) {
+      if (!job || !job.imageData) {
+        const w = mapScroll.clientWidth || window.innerWidth || 390;
+        mapCanvas.style.width = w + "px";
+        mapCanvas.style.minWidth = w + "px";
+        mapImg.style.width = w + "px";
+        mapCanvas.dataset.baseWidth = String(w);
+        mapCanvas.dataset.baseHeight = "420";
+        applyZoom(false);
+        return;
+      }
+
+      const baseWidth = Number(job.imageWidth) || 1200;
+      const baseHeight = Number(job.imageHeight) || 800;
+      const minPhoneWidth = Math.max(window.innerWidth - 20, 420);
+      const displayWidth = Math.max(minPhoneWidth, Math.min(2400, Math.round(baseWidth * (job.sourceType === "pdf" ? 1 : .85))));
+      const displayHeight = Math.max(420, Math.round(baseHeight * (displayWidth / baseWidth)));
+
+      mapCanvas.style.width = displayWidth + "px";
+      mapCanvas.style.minWidth = displayWidth + "px";
+      mapImg.style.width = displayWidth + "px";
+      mapCanvas.dataset.baseWidth = String(displayWidth);
+      mapCanvas.dataset.baseHeight = String(displayHeight);
+      mapZoom = job.zoom || 1;
+      applyZoom(false);
+    }
+
+    function markerMatchesFilter(marker) {
+      if (!currentFilterMpa) return true;
+      if (currentFilterMpa === "none") return !marker.mpa;
+      return String(marker.mpa || "") === String(currentFilterMpa);
+    }
+
+    function setMpaFilter(value) {
+      currentFilterMpa = value || "";
+      if (currentJob) currentJob.filterMpa = currentFilterMpa;
+      updateToolbarState();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+    }
+
+    function cloneEditorState() {
+      return JSON.parse(JSON.stringify({
+        markers: currentJob?.markers || [],
+        nextTruckId: currentJob?.nextTruckId || 1,
+        defaultMpa: currentJob?.defaultMpa || "",
+        activeTool,
+        selectedMarkerId,
+        zoom: mapZoom,
+        snapToGrid,
+        filterMpa: currentFilterMpa
+      }));
+    }
+
+    function pushHistory() {
+      if (!currentJob) return;
+      historyStack.push(cloneEditorState());
+      if (historyStack.length > 80) historyStack.shift();
+      redoStack = [];
+      updateToolbarState();
+    }
+
+    function restoreEditorState(state) {
+      if (!currentJob || !state) return;
+      currentJob.markers = JSON.parse(JSON.stringify(state.markers || []));
+      currentJob.nextTruckId = state.nextTruckId || 1;
+      currentJob.defaultMpa = state.defaultMpa || "";
+      activeTool = state.activeTool || "slab";
+      selectedMarkerId = state.selectedMarkerId || null;
+      mapZoom = state.zoom || 1;
+      snapToGrid = !!state.snapToGrid;
+      currentFilterMpa = state.filterMpa || "";
+      currentJob.activeTool = activeTool;
+      currentJob.zoom = mapZoom;
+      currentJob.snapToGrid = snapToGrid;
+      currentJob.filterMpa = currentFilterMpa;
+      syncToolButtons();
+      updateToolbarState();
+      applyZoom(false);
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+    }
+
+    function undoAction() {
+      if (!currentJob || !historyStack.length) {
+        toast("Nothing to undo");
+        return;
+      }
+      redoStack.push(cloneEditorState());
+      restoreEditorState(historyStack.pop());
+      saveCurrentJob(false);
+    }
+
+    function redoAction() {
+      if (!currentJob || !redoStack.length) {
+        toast("Nothing to redo");
+        return;
+      }
+      historyStack.push(cloneEditorState());
+      restoreEditorState(redoStack.pop());
+      saveCurrentJob(false);
+    }
+
+    function snapPct(value) {
+      return Math.round(value / 1) * 1;
+    }
+
+    function toggleSnapGrid() {
+      snapToGrid = !snapToGrid;
+      if (currentJob) currentJob.snapToGrid = snapToGrid;
+      updateToolbarState();
+      saveCurrentJob(false);
+      toast(snapToGrid ? "Snap to grid on" : "Snap to grid off");
+    }
+
+    function applyMpaPreset(value) {
+      if (!currentJob) return;
+      pushHistory();
+      currentJob.defaultMpa = value;
+      const selected = findMarker(selectedMarkerId);
+      if (selected) {
+        selected.mpa = value;
+        selected.color = getMpaColor(value, selected.type);
+      }
+      updateToolbarState();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+      toast(selected ? `Selected marker set to ${value || "No"} MPa` : `Default MPa set to ${value || "None"}`);
+    }
+
+    async function renderHome() {
+      try {
+        jobs = await dbGetAll();
+        jobs.sort((a, b) => new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt));
+      } catch (error) {
+        console.error(error);
+        jobs = [];
+        toast("Could not load saved maps");
+      }
+
+      const list = document.getElementById("jobList");
+      if (!jobs.length) {
+        list.innerHTML = `<div class="empty-state">No saved mud maps yet.<br>Create your first one.</div>`;
+        return;
+      }
+
+      list.innerHTML = jobs.map(job => {
+        const count = (job.markers || []).length;
+        const updated = job.updatedAt ? new Date(job.updatedAt).toLocaleString() : "";
+        return `
+          <div class="job-card">
+            <div class="job-top">
+              <div>
+                <div class="job-title">${escapeHtml(job.name || "Untitled Mud Map")}</div>
+                <div class="job-meta">
+                  ${escapeHtml(job.project || "")}${job.project && job.area ? " · " : ""}${escapeHtml(job.area || "")}<br>
+                  ${escapeHtml(job.date || "")}${updated ? " · Saved " + escapeHtml(updated) : ""}
+                </div>
+              </div>
+              <div class="job-count">${count} truck${count === 1 ? "" : "s"}</div>
+            </div>
+            <div class="job-actions">
+              <button class="primary" onclick="openJob('${job.id}')">Open</button>
+              <button class="secondary" onclick="duplicateJob('${job.id}')">Copy</button>
+              <button class="danger" onclick="removeJob('${job.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startNewJob() {
+      draftImageData = "";
+      draftImageWidth = 1200;
+      draftImageHeight = 800;
+      draftSourceType = "";
+      draftPdfDoc = null;
+      draftPdfPage = 1;
+      draftPdfTotal = 0;
+
+      document.getElementById("newName").value = "";
+      document.getElementById("newProject").value = "";
+      document.getElementById("newDate").value = todayISO();
+      document.getElementById("newArea").value = "";
+      document.getElementById("newMpa").value = "";
+      document.getElementById("newSupplier").value = "";
+      document.getElementById("newFile").value = "";
+      document.getElementById("previewBox").style.display = "none";
+      document.getElementById("previewImg").removeAttribute("src");
+      document.getElementById("pdfControls").style.display = "none";
+      hideNotice();
+
+      showScreen("new");
+    }
+
+    function goHome() {
+      exitMapOnlyMode();
+      currentJob = null;
+      selectedMarkerId = null;
+      showScreen("home");
+      renderHome();
+    }
+
+    function showNotice(message) {
+      const el = document.getElementById("pdfNotice");
+      el.textContent = message;
+      el.style.display = "block";
+    }
+
+    function hideNotice() {
+      const el = document.getElementById("pdfNotice");
+      el.textContent = "";
+      el.style.display = "none";
+    }
+
+    async function loadPdfJs() {
+      if (window.pdfjsLib) return window.pdfjsLib;
+
+      const urls = [
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"
+      ];
+
+      let lastError = null;
+      for (const url of urls) {
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = url;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            return window.pdfjsLib;
+          }
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error("PDF renderer could not load.");
+    }
+
+    async function renderPdfPage(pageNumber) {
+      if (!draftPdfDoc) return;
+      hideNotice();
+      const page = await draftPdfDoc.getPage(pageNumber);
+      const initialViewport = page.getViewport({ scale: 1 });
+      const targetWidth = 2400;
+      const scale = Math.min(3, targetWidth / initialViewport.width);
+      const viewport = page.getViewport({ scale });
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d", { alpha: false });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: context, viewport }).promise;
+
+      draftImageData = canvas.toDataURL("image/png", .92);
+      draftImageWidth = canvas.width;
+      draftImageHeight = canvas.height;
+      draftPdfPage = pageNumber;
+
+      const img = document.getElementById("previewImg");
+      img.src = draftImageData;
+      document.getElementById("previewBox").style.display = "block";
+      document.getElementById("pdfControls").style.display = "grid";
+      document.getElementById("pdfPageText").textContent = `Page ${draftPdfPage} / ${draftPdfTotal}`;
+    }
+
+    async function changePdfPage(delta) {
+      if (!draftPdfDoc) return;
+      const next = clamp(draftPdfPage + delta, 1, draftPdfTotal);
+      if (next === draftPdfPage) return;
+      showNotice("Rendering PDF page...");
+      try {
+        await renderPdfPage(next);
+      } catch (error) {
+        console.error(error);
+        showNotice("Could not render that PDF page.");
+      }
+    }
+
+    document.getElementById("newFile").addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      hideNotice();
+      document.getElementById("pdfControls").style.display = "none";
+      draftPdfDoc = null;
+      draftPdfPage = 1;
+      draftPdfTotal = 0;
+
+      try {
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          draftSourceType = "pdf";
+          showNotice("Rendering PDF. This needs internet access the first time.");
+          const pdfjs = await loadPdfJs();
+          const arrayBuffer = await file.arrayBuffer();
+          draftPdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+          draftPdfTotal = draftPdfDoc.numPages;
+          await renderPdfPage(1);
+          hideNotice();
+          return;
+        }
+
+        if (file.type.startsWith("image/")) {
+          draftSourceType = "image";
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              draftImageData = reader.result;
+              draftImageWidth = img.naturalWidth || 1200;
+              draftImageHeight = img.naturalHeight || 800;
+              document.getElementById("previewImg").src = draftImageData;
+              document.getElementById("previewBox").style.display = "block";
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+          return;
+        }
+
+        showNotice("Please upload a PDF or image file.");
+      } catch (error) {
+        console.error(error);
+        showNotice("Could not read this file. Try a smaller file or convert the drawing to an image.");
+      }
+    });
+
+    async function createJob() {
+      const name = document.getElementById("newName").value.trim() || "Untitled Mud Map";
+      const job = {
+        id: uid(),
+        name,
+        project: document.getElementById("newProject").value.trim(),
+        date: document.getElementById("newDate").value,
+        area: document.getElementById("newArea").value.trim(),
+        defaultMpa: document.getElementById("newMpa").value,
+        supplier: document.getElementById("newSupplier").value.trim(),
+        imageData: draftImageData,
+        imageWidth: draftImageWidth,
+        imageHeight: draftImageHeight,
+        sourceType: draftSourceType || (draftImageData ? "image" : "blank"),
+        pdfPage: draftSourceType === "pdf" ? draftPdfPage : "",
+        markers: [],
+        nextTruckId: 1,
+        activeTool: "slab",
+        snapToGrid: false,
+        filterMpa: "",
+        zoom: 1,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        await dbPut(job);
+        await openJob(job.id);
+      } catch (error) {
+        console.error(error);
+        toast("Could not create mud map");
+      }
+    }
+
+    async function openJob(id) {
+      try {
+        const job = await dbGet(id);
+        if (!job) {
+          toast("Job not found");
+          return;
+        }
+
+        currentJob = job;
+        activeTool = job.activeTool || "slab";
+        selectedMarkerId = null;
+        snapToGrid = !!job.snapToGrid;
+        currentFilterMpa = job.filterMpa || "";
+        historyStack = [];
+        redoStack = [];
+        mapZoom = job.zoom || 1;
+
+        showScreen("work");
+        renderWork();
+        toast("Mud map opened");
+      } catch (error) {
+        console.error(error);
+        toast("Could not open job");
+      }
+    }
+
+    async function duplicateJob(id) {
+      const job = await dbGet(id);
+      if (!job) return;
+      const copy = JSON.parse(JSON.stringify(job));
+      copy.id = uid();
+      copy.name = (copy.name || "Mud Map") + " Copy";
+      copy.createdAt = new Date().toISOString();
+      copy.updatedAt = new Date().toISOString();
+      await dbPut(copy);
+      await renderHome();
+      toast("Copied");
+    }
+
+    async function removeJob(id) {
+      if (!confirm("Delete this mud map?")) return;
+      await dbDelete(id);
+      await renderHome();
+      toast("Deleted");
+    }
+
+    function renderWork() {
+      if (!currentJob) return;
+      document.getElementById("workTitle").textContent = currentJob.name || "Mud Map";
+      document.getElementById("workSub").textContent = [currentJob.project, currentJob.area, currentJob.date].filter(Boolean).join(" · ");
+
+      syncToolButtons();
+
+      if (currentJob.imageData) {
+        mapImg.src = currentJob.imageData;
+        mapImg.style.display = "block";
+        blankPlan.style.display = "none";
+        mapCanvas.style.minHeight = "0";
+      } else {
+        mapImg.removeAttribute("src");
+        mapImg.style.display = "none";
+        blankPlan.style.display = "flex";
+        blankPlan.textContent = "Blank mud map. Use Wall/Column tap mode or Slab draw mode.";
+        mapCanvas.style.minHeight = "420px";
+      }
+
+      applyCanvasDisplaySize(currentJob);
+      updateToolbarState();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+    }
+
+    function setTool(tool) {
+      activeTool = tool;
+      if (currentJob) currentJob.activeTool = tool;
+      syncToolButtons();
+      updateToolbarState();
+      updateCount();
+      if (currentJob) saveCurrentJob(false);
+    }
+
+    function syncToolButtons() {
+      ["slab", "wall", "column"].forEach(t => {
+        const btn = document.getElementById("tool-" + t);
+        if (btn) btn.classList.toggle("active", t === activeTool);
+      });
+    }
+
+    function updateToolbarState() {
+      const defaultMpa = currentJob?.defaultMpa || "";
+      document.getElementById("defaultMpaText").textContent = `Default MPa: ${defaultMpa ? defaultMpa + " MPa" : "None"}`;
+      document.querySelectorAll("[data-mpa-btn]").forEach(btn => {
+        btn.classList.toggle("active", (btn.getAttribute("data-mpa-btn") || "") === defaultMpa);
+      });
+      const snapBtn = document.getElementById("snapBtn");
+      snapBtn.textContent = snapToGrid ? "Snap On" : "Snap Off";
+      snapBtn.classList.toggle("active", snapToGrid);
+      const filterSelect = document.getElementById("filterMpaSelect");
+      if (filterSelect) filterSelect.value = currentFilterMpa || "";
+      document.getElementById("undoBtn").disabled = historyStack.length === 0;
+      document.getElementById("redoBtn").disabled = redoStack.length === 0;
+    }
+
+    function updateCount() {
+      const count = currentJob?.markers?.length || 0;
+      const visibleCount = (currentJob?.markers || []).filter(markerMatchesFilter).length;
+      document.getElementById("truckCount").textContent = `${visibleCount}${currentFilterMpa ? "/" + count : ""} truck${visibleCount === 1 ? "" : "s"}`;
+      const head = document.querySelector(".map-head strong");
+      if (head) head.textContent = "Tap drawing to add box";
+    }
+
+    function getSavedShapeSize(type) {
+      const saved = currentJob?.savedShapeSizes?.[type];
+      if (saved && Number(saved.w) > 0 && Number(saved.h) > 0) {
+        return { w: Number(saved.w), h: Number(saved.h) };
+      }
+      return null;
+    }
+
+    function saveSelectedSize() {
+      if (!currentJob) return;
+
+      const marker = findMarker(selectedMarkerId);
+      if (!marker) {
+        toast("Select a block first");
+        return;
+      }
+
+      currentJob.savedShapeSizes = currentJob.savedShapeSizes || {};
+      currentJob.savedShapeSizes[marker.type] = {
+        w: marker.w,
+        h: marker.h
+      };
+
+      saveCurrentJob(false);
+      toast(`${SHAPES[marker.type]?.name || marker.type} size saved`);
+    }
+
+    function addTruck(xPct, yPct) {
+      if (!currentJob) return;
+      const shape = SHAPES[activeTool];
+      const savedSize = getSavedShapeSize(activeTool);
+      pushHistory();
+      if (snapToGrid) {
+        xPct = snapPct(xPct);
+        yPct = snapPct(yPct);
+      }
+
+      const marker = {
+        id: currentJob.nextTruckId || 1,
+        order: (currentJob.markers || []).length + 1,
+        type: activeTool,
+        xPct, yPct,
+        w: savedSize?.w || shape.w,
+        h: savedSize?.h || shape.h,
+        rotate: shape.rotate,
+        truck: "",
+        timeIn: nowHHMM(),
+        timeOut: "",
+        mpa: currentJob.defaultMpa || "",
+        color: getMpaColor(currentJob.defaultMpa || "", activeTool),
+        notes: ""
+      };
+
+      currentJob.nextTruckId = marker.id + 1;
+      currentJob.markers = currentJob.markers || [];
+      currentJob.markers.push(marker);
+      selectedMarkerId = marker.id;
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+      toast(`Truck ${marker.order} added at ${marker.timeIn}`);
+    }
+
+    function findMarker(id) {
+      return (currentJob?.markers || []).find(m => Number(m.id) === Number(id));
+    }
+
+    function renumberMarkers() {
+      (currentJob?.markers || []).forEach((m, idx) => { m.order = idx + 1; });
+    }
+
+    function renderMarkers() {
+      document.querySelectorAll("#mapCanvas .marker").forEach(el => el.remove());
+      if (!currentJob) return;
+
+      (currentJob.markers || []).filter(markerMatchesFilter).forEach(marker => {
+        const el = document.createElement("div");
+        const markerColor = getMarkerColor(marker);
+        el.className = `marker shape-${marker.type}${marker.id === selectedMarkerId ? " selected" : ""}${marker.freeform ? " freeform-marker" : ""}`;
+        el.dataset.id = marker.id;
+        el.style.left = marker.xPct + "%";
+        el.style.top = marker.yPct + "%";
+        el.style.width = marker.w + "px";
+        el.style.height = marker.h + "px";
+        el.style.transform = `translate(-50%, -50%) rotate(${marker.rotate || 0}deg)`;
+
+        const showTruck = Math.max(marker.w, marker.h) >= 55;
+        const showMpa = Math.max(marker.w, marker.h) >= 90;
+        const labelHtml = `<div class="marker-label-overlay"><div class="marker-inner" style="transform: rotate(${-(marker.rotate || 0)}deg)"><div class="marker-order">${marker.order}</div>${showTruck ? `<div class="marker-truck">${marker.truck ? "T-" + escapeHtml(marker.truck) : "Truck"}</div>` : ""}${showMpa ? `<div class="marker-mpa">${marker.mpa ? escapeHtml(marker.mpa) + " MPa" : ""}</div>` : ""}</div></div>`;
+
+        if (marker.freeform && marker.pointsRel?.length) {
+          const absPoints = marker.pointsRel.map(p => ({ x: (p.x || 0) * marker.w, y: (p.y || 0) * marker.h }));
+          const pathD = pointsToSvgPath(absPoints, true);
+          el.innerHTML = buildMarkerSvgPattern(marker, markerColor, pathD) + labelHtml;
+        } else {
+          el.style.backgroundColor = hexToRgba(markerColor, .18);
+          el.style.borderColor = "rgba(0,0,0,.9)";
+          el.style.backgroundImage = "none";
+          el.style.backgroundSize = "auto";
+          el.innerHTML = labelHtml;
+        }
+
+        el.addEventListener("click", event => {
+          event.stopPropagation();
+          selectedMarkerId = marker.id;
+          renderMarkers();
+          renderTruckCards();
+        });
+
+        el.addEventListener("pointerdown", startDrag);
+        mapCanvas.appendChild(el);
+      });
+    }
+
+    function renderTruckCards() {
+      const container = document.getElementById("truckCards");
+      if (!currentJob || !currentJob.markers?.length) {
+        container.innerHTML = `<div class="empty-state">No trucks yet.<br>Tap the drawing to add Truck 1.</div>`;
+        return;
+      }
+
+      const visibleMarkers = currentJob.markers.filter(markerMatchesFilter);
+      if (!visibleMarkers.length) {
+        container.innerHTML = `<div class="empty-state">No trucks match the current MPa filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleMarkers.map(marker => {
+        const status = marker.timeOut ? `Left ${marker.timeOut}` : `On site since ${marker.timeIn}`;
+        return `
+          <div class="truck-card ${marker.id === selectedMarkerId ? "selected" : ""}" onclick="selectMarker(${marker.id})">
+            <div class="truck-title">
+              <div class="truck-left">
+                <div class="badge">${marker.order}</div>
+                <div>
+                  <div class="truck-type">${SHAPES[marker.type]?.name || marker.type}${marker.freeform ? " (freeform)" : ""}</div>
+                  <div class="truck-status">${escapeHtml(status)}</div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="secondary" onclick="event.stopPropagation(); duplicateMarker(${marker.id})">Copy</button>
+                <button class="secondary" onclick="event.stopPropagation(); cycleType(${marker.id})">Type</button>
+                <button class="danger" onclick="event.stopPropagation(); deleteTruck(${marker.id})">Delete</button>
+              </div>
+            </div>
+
+            <div class="truck-fields">
+              <div class="field full">
+                <label>Truck number</label>
+                <input value="${escapeHtml(marker.truck || "")}" placeholder="e.g. 43" onclick="event.stopPropagation()" onchange="editMarker(${marker.id}, 'truck', this.value)" />
+              </div>
+
+              <button class="left-btn ${marker.timeOut ? "secondary" : "success"}" onclick="event.stopPropagation(); stampLeft(${marker.id})">
+                ${marker.timeOut ? "Update LEFT time" : "LEFT"}
+              </button>
+
+              <div class="field">
+                <label>Time in</label>
+                <input type="time" value="${escapeHtml(marker.timeIn || "")}" onclick="event.stopPropagation()" onchange="editMarker(${marker.id}, 'timeIn', this.value, true)" />
+              </div>
+
+              <div class="field">
+                <label>Time out</label>
+                <input type="time" value="${escapeHtml(marker.timeOut || "")}" onclick="event.stopPropagation()" onchange="editMarker(${marker.id}, 'timeOut', this.value, true)" />
+              </div>
+
+              <div class="field">
+                <label>MPa</label>
+                <select onclick="event.stopPropagation()" onchange="editMarker(${marker.id}, 'mpa', this.value, true)">
+                  ${mpaOptions(marker.mpa)}
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Colour</label>
+                <div class="color-row">
+                  <input type="color" value="${escapeHtml(normalizeHex(getMarkerColor(marker)))}" onclick="event.stopPropagation()" onchange="setMarkerColor(${marker.id}, this.value)" />
+                  <button class="secondary" onclick="event.stopPropagation(); resetMarkerColor(${marker.id})">Auto</button>
+                </div>
+              </div>
+
+              <div class="field full">
+                <label>Notes / comments</label>
+                <textarea placeholder="Add notes here" onclick="event.stopPropagation()" onchange="editMarker(${marker.id}, 'notes', this.value, true)">${escapeHtml(marker.notes || "")}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectMarker(id) {
+      selectedMarkerId = id;
+      renderMarkers();
+      renderTruckCards();
+    }
+
+    function mpaOptions(selected) {
+      const values = ["", "20", "25", "32", "40", "50", "65", "80"];
+      return values.map(v => `<option value="${v}" ${String(v) === String(selected || "") ? "selected" : ""}>${v ? v + " MPa" : "Select MPa"}</option>`).join("");
+    }
+
+    function editMarker(id, field, value, rerender = false) {
+      const marker = findMarker(id);
+      if (!marker) return;
+      pushHistory();
+      if (field === "mpa") {
+        marker.mpa = value;
+        marker.color = getMpaColor(value, marker.type);
+        rerender = true;
+      } else {
+        marker[field] = value;
+      }
+      renderMarkers();
+      if (rerender) renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+    }
+
+    function setMarkerColor(id, value) {
+      const marker = findMarker(id);
+      if (!marker) return;
+      pushHistory();
+      marker.color = normalizeHex(value);
+      renderMarkers();
+      renderTruckCards();
+      saveCurrentJob(false);
+    }
+
+    function resetMarkerColor(id) {
+      const marker = findMarker(id);
+      if (!marker) return;
+      pushHistory();
+      marker.color = getMpaColor(marker.mpa, marker.type);
+      renderMarkers();
+      renderTruckCards();
+      saveCurrentJob(false);
+    }
+
+    function stampLeft(id) {
+      const marker = findMarker(id);
+      if (!marker) return;
+      pushHistory();
+      marker.timeOut = nowHHMM();
+      selectedMarkerId = id;
+      renderMarkers();
+      renderTruckCards();
+      saveCurrentJob(false);
+      toast(`Truck ${marker.order} left at ${marker.timeOut}`);
+    }
+
+    function cycleType(id) {
+      const marker = findMarker(id);
+      if (!marker) return;
+      pushHistory();
+
+      const types = ["slab", "wall", "column"];
+      const nextType = types[(types.indexOf(marker.type) + 1) % types.length];
+      const shape = SHAPES[nextType];
+      marker.type = nextType;
+      marker.w = shape.w;
+      marker.h = shape.h;
+      marker.rotate = shape.rotate;
+      marker.color = getMpaColor(marker.mpa, nextType);
+      if (nextType !== "slab") {
+        marker.freeform = false;
+        delete marker.pointsRel;
+      }
+
+      selectedMarkerId = id;
+      renderMarkers();
+      renderTruckCards();
+      saveCurrentJob(false);
+    }
+
+    function duplicateMarker(id) {
+      const marker = findMarker(id);
+      if (!marker || !currentJob) return;
+      pushHistory();
+      const copy = JSON.parse(JSON.stringify(marker));
+      copy.id = currentJob.nextTruckId || 1;
+      currentJob.nextTruckId = copy.id + 1;
+      copy.order = (currentJob.markers || []).length + 1;
+      copy.xPct = clamp((copy.xPct || 0) + 3, 0, 100);
+      copy.yPct = clamp((copy.yPct || 0) + 3, 0, 100);
+      currentJob.markers.push(copy);
+      selectedMarkerId = copy.id;
+      renumberMarkers();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+      toast("Marker copied");
+    }
+
+    function duplicateSelectedMarker() {
+      if (!selectedMarkerId) {
+        toast("Select a shape first");
+        return;
+      }
+      duplicateMarker(selectedMarkerId);
+    }
+
+    function deleteSelectedMarker() {
+      if (!selectedMarkerId) {
+        toast("Select a shape first");
+        return;
+      }
+      deleteTruck(selectedMarkerId);
+    }
+
+    function deleteTruck(id) {
+      if (!currentJob) return;
+      pushHistory();
+      currentJob.markers = (currentJob.markers || []).filter(m => Number(m.id) !== Number(id));
+      selectedMarkerId = currentJob.markers.length ? currentJob.markers[currentJob.markers.length - 1].id : null;
+      renumberMarkers();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+    }
+
+    function startDrag(event) {
+      if (activeTool === "slab" && !event.target.closest(".marker")) return;
+      const el = event.currentTarget;
+      const marker = findMarker(Number(el.dataset.id));
+      if (!marker) return;
+      pushHistory();
+      selectedMarkerId = marker.id;
+      dragState = { id: marker.id };
+      try { el.setPointerCapture(event.pointerId); } catch (e) {}
+      event.stopPropagation();
+      renderMarkers();
+      renderTruckCards();
+    }
+
+    function dragMove(event) {
+      if (!dragState) return;
+      const marker = findMarker(dragState.id);
+      if (!marker) return;
+      const rect = mapCanvas.getBoundingClientRect();
+      let xPct = clamp(((event.clientX - rect.left) / rect.width) * 100, 0, 100);
+      let yPct = clamp(((event.clientY - rect.top) / rect.height) * 100, 0, 100);
+      if (snapToGrid) {
+        xPct = snapPct(xPct);
+        yPct = snapPct(yPct);
+      }
+      marker.xPct = xPct;
+      marker.yPct = yPct;
+      renderMarkers();
+    }
+
+    function dragEnd() {
+      if (!dragState) return;
+      dragState = null;
+      saveCurrentJob(false);
+    }
+
+    mapCanvas.addEventListener("pointermove", dragMove);
+    mapCanvas.addEventListener("pointerup", dragEnd);
+    mapCanvas.addEventListener("pointercancel", dragEnd);
+
+    function rotateSelected() {
+      const marker = findMarker(selectedMarkerId);
+      if (!marker) {
+        toast("Select a shape first");
+        return;
+      }
+      pushHistory();
+      marker.rotate = ((marker.rotate || 0) + 90) % 360;
+      renderMarkers();
+      saveCurrentJob(false);
+    }
+
+    function resizeSelected(multiplier) {
+      const marker = findMarker(selectedMarkerId);
+      if (!marker) {
+        toast("Select a shape first");
+        return;
+      }
+      pushHistory();
+      marker.w = Math.max(18, Math.round((marker.w || 60) * multiplier));
+      marker.h = Math.max(24, Math.round((marker.h || 60) * multiplier));
+      renderMarkers();
+      saveCurrentJob(false);
+    }
+
+    function getMapLocalPoint(event) {
+      const rect = mapCanvas.getBoundingClientRect();
+      return {
+        x: clamp(event.clientX - rect.left, 0, rect.width),
+        y: clamp(event.clientY - rect.top, 0, rect.height),
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    function simplifyStrokePoints(points, minDistance = 4) {
+      if (!points || points.length <= 2) return points || [];
+      const out = [points[0]];
+      let last = points[0];
+      for (let i = 1; i < points.length; i++) {
+        const p = points[i];
+        const d = Math.hypot(p.x - last.x, p.y - last.y);
+        if (d >= minDistance || i === points.length - 1) {
+          out.push(p);
+          last = p;
+        }
+      }
+      return out;
+    }
+
+    function smoothClosedPoints(points, iterations = 2) {
+      let pts = (points || []).map(p => ({ x: p.x, y: p.y }));
+      if (pts.length < 3) return pts;
+      for (let k = 0; k < iterations; k++) {
+        const result = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p0 = pts[i];
+          const p1 = pts[(i + 1) % pts.length];
+          result.push({ x: .75 * p0.x + .25 * p1.x, y: .75 * p0.y + .25 * p1.y });
+          result.push({ x: .25 * p0.x + .75 * p1.x, y: .25 * p0.y + .75 * p1.y });
+        }
+        pts = result;
+      }
+      return pts;
+    }
+
+    function pointsToSvgPath(points, closePath = true) {
+      if (!points || !points.length) return "";
+      let d = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+      for (let i = 0; i < points.length; i++) {
+        const current = points[i];
+        const next = points[(i + 1) % points.length];
+        const midX = (current.x + next.x) / 2;
+        const midY = (current.y + next.y) / 2;
+        d += ` Q ${current.x.toFixed(2)} ${current.y.toFixed(2)} ${midX.toFixed(2)} ${midY.toFixed(2)}`;
+      }
+      if (closePath) d += " Z";
+      return d;
+    }
+
+    function updateFreeformPreview() {
+      if (!freeformDrawState?.points?.length) {
+        drawPreviewPath.setAttribute("d", "");
+        return;
+      }
+      const raw = simplifyStrokePoints(freeformDrawState.points, 3);
+      const smooth = smoothClosedPoints(raw, 1);
+      drawPreviewPath.setAttribute("d", pointsToSvgPath(smooth, true));
+    }
+
+    function clearFreeformPreview() {
+      drawPreviewPath.setAttribute("d", "");
+      freeformDrawState = null;
+    }
+
+    function finalizeFreeformSlab() {
+      if (!freeformDrawState || !currentJob) return;
+      const rectInfo = freeformDrawState.rectInfo;
+      let points = simplifyStrokePoints(freeformDrawState.points, 5);
+      if (points.length < 3) {
+        clearFreeformPreview();
+        return;
+      }
+      points = smoothClosedPoints(points, 2);
+
+      let minX = Math.min(...points.map(p => p.x));
+      let maxX = Math.max(...points.map(p => p.x));
+      let minY = Math.min(...points.map(p => p.y));
+      let maxY = Math.max(...points.map(p => p.y));
+      const pad = 8;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(rectInfo.width, maxX + pad);
+      maxY = Math.min(rectInfo.height, maxY + pad);
+
+      const w = Math.max(30, maxX - minX);
+      const h = Math.max(30, maxY - minY);
+      const relPoints = points.map(p => ({ x: (p.x - minX) / w, y: (p.y - minY) / h }));
+
+      pushHistory();
+      const marker = {
+        id: currentJob.nextTruckId || 1,
+        order: (currentJob.markers || []).length + 1,
+        type: "slab",
+        freeform: true,
+        pointsRel: relPoints,
+        xPct: ((minX + w / 2) / rectInfo.width) * 100,
+        yPct: ((minY + h / 2) / rectInfo.height) * 100,
+        w, h,
+        rotate: 0,
+        truck: "",
+        timeIn: nowHHMM(),
+        timeOut: "",
+        mpa: currentJob.defaultMpa || "",
+        color: getMpaColor(currentJob.defaultMpa || "", "slab"),
+        notes: ""
+      };
+
+      currentJob.nextTruckId = marker.id + 1;
+      currentJob.markers = currentJob.markers || [];
+      currentJob.markers.push(marker);
+      selectedMarkerId = marker.id;
+      clearFreeformPreview();
+      renderMarkers();
+      renderTruckCards();
+      updateCount();
+      saveCurrentJob(false);
+      toast(`Truck ${marker.order} added at ${marker.timeIn}`);
+    }
+
+    function startCanvasTap(event) {
+      if (!currentJob) return;
+      if (event.target.closest(".marker")) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (pinchState) return;
+
+      const p = getMapLocalPoint(event);
+      canvasTapState = {
+        pointerId: event.pointerId,
+        x: p.x,
+        y: p.y,
+        width: p.width,
+        height: p.height,
+        moved: false
+      };
+      try { mapCanvas.setPointerCapture(event.pointerId); } catch (e) {}
+      event.preventDefault();
+    }
+
+    function moveCanvasTap(event) {
+      if (!canvasTapState || canvasTapState.pointerId !== event.pointerId) return;
+      const p = getMapLocalPoint(event);
+      if (Math.hypot(p.x - canvasTapState.x, p.y - canvasTapState.y) > 10) {
+        canvasTapState.moved = true;
+      }
+    }
+
+    function endCanvasTap(event) {
+      if (!canvasTapState || canvasTapState.pointerId !== event.pointerId) return;
+      const state = canvasTapState;
+      canvasTapState = null;
+      if (!state.moved) {
+        addTruck((state.x / state.width) * 100, (state.y / state.height) * 100);
+      }
+      event.preventDefault();
+    }
+
+    mapCanvas.addEventListener("pointerdown", startCanvasTap);
+    mapCanvas.addEventListener("pointermove", moveCanvasTap);
+    mapCanvas.addEventListener("pointerup", endCanvasTap);
+    mapCanvas.addEventListener("pointercancel", () => { canvasTapState = null; });
+
+    function buildMarkerSvgPattern(marker, markerColor, pathD) {
+      return `<svg viewBox="0 0 ${marker.w} ${marker.h}" preserveAspectRatio="none"><path d="${pathD}" fill="${hexToRgba(markerColor, .18)}" stroke="rgba(0,0,0,.9)" stroke-width="1.2" /></svg>`;
+    }
+
+    function saveCurrentJob(show = false) {
+      if (!currentJob) return;
+      currentJob.activeTool = activeTool;
+      currentJob.zoom = mapZoom;
+      currentJob.snapToGrid = snapToGrid;
+      currentJob.filterMpa = currentFilterMpa;
+      currentJob.updatedAt = new Date().toISOString();
+      dbPut(currentJob).then(() => {
+        if (show) toast("Saved");
+      }).catch(error => {
+        console.error(error);
+        toast("Save failed. Try exporting a backup.");
+      });
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function makeFileName(prefix, ext) {
+      const safe = (currentJob?.name || "mud_map").replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "").toLowerCase();
+      return `${prefix}_${safe}_${todayISO()}.${ext}`;
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    }
+
+    function exportCSV() {
+      if (!currentJob) return;
+      const headers = ["Order", "Area Type", "Truck Number", "Time In", "Time Out", "MPa", "Notes", "Project", "Date", "Pour Area", "Supplier", "Drawing Type", "PDF Page"];
+      const rows = (currentJob.markers || []).map(m => [
+        m.order,
+        `${SHAPES[m.type]?.name || m.type}${m.freeform ? " (freeform)" : ""}`,
+        m.truck || "",
+        m.timeIn || "",
+        m.timeOut || "",
+        m.mpa ? `${m.mpa} MPa` : "",
+        m.notes || "",
+        currentJob.project || "",
+        currentJob.date || "",
+        currentJob.area || "",
+        currentJob.supplier || "",
+        currentJob.sourceType || "",
+        currentJob.sourceType === "pdf" ? currentJob.pdfPage || "" : ""
+      ]);
+      const csv = [headers, ...rows].map(row => row.map(csvEscape).join(",")).join("\n");
+      downloadBlob(csv, makeFileName("truck_register", "csv"), "text/csv");
+      toast("CSV exported");
+    }
+
+    function drawTextureOnCanvas(ctx, type, color, w, h, scale) {
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = hexToRgba(color, .34);
+      ctx.fillStyle = hexToRgba(color, .34);
+      ctx.lineWidth = Math.max(.8, .9 * scale);
+
+      if (type === "wall") {
+        const gap = Math.max(7, 7 * scale);
+        for (let y = -h / 2; y <= h / 2; y += gap) {
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, y);
+          ctx.lineTo(w / 2, y);
+          ctx.stroke();
+        }
+      } else if (type === "column") {
+        const gap = Math.max(8, 8 * scale);
+        const r = Math.max(1.1, 1.1 * scale);
+        for (let x = -w / 2 + gap / 2; x < w / 2; x += gap) {
+          for (let y = -h / 2 + gap / 2; y < h / 2; y += gap) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      } else {
+        const gap = Math.max(8, 8 * scale);
+        for (let i = -h - w; i < w + h; i += gap) {
+          ctx.beginPath();
+          ctx.moveTo(-w + i, -h);
+          ctx.lineTo(i, h);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function roundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      r = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function beginFreeformCanvasPath(ctx, marker, w, h) {
+      const pts = (marker.pointsRel || []).map(p => ({ x: (p.x || 0) * w - w / 2, y: (p.y || 0) * h - h / 2 }));
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 0; i < pts.length; i++) {
+        const current = pts[i];
+        const next = pts[(i + 1) % pts.length];
+        const midX = (current.x + next.x) / 2;
+        const midY = (current.y + next.y) / 2;
+        ctx.quadraticCurveTo(current.x, current.y, midX, midY);
+      }
+      ctx.closePath();
+    }
+
+    function drawMarkersOnCanvas(ctx, width, height) {
+      const displayWidth = parseFloat(mapCanvas.dataset.baseWidth || mapCanvas.getBoundingClientRect().width || 390);
+      const scale = width / displayWidth;
+
+      (currentJob.markers || []).forEach(m => {
+        const x = (m.xPct / 100) * width;
+        const y = (m.yPct / 100) * height;
+        const w = (m.w || 60) * scale;
+        const h = (m.h || 60) * scale;
+        const markerColor = getMarkerColor(m);
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((m.rotate || 0) * Math.PI / 180);
+        ctx.fillStyle = hexToRgba(markerColor, .18);
+        ctx.strokeStyle = "rgba(0,0,0,.9)";
+        ctx.lineWidth = Math.max(1.1, 1.0 * scale);
+
+        if (m.freeform && m.pointsRel?.length) {
+          beginFreeformCanvasPath(ctx, m, w, h);
+          ctx.fill();
+          beginFreeformCanvasPath(ctx, m, w, h);
+          ctx.stroke();
+        } else {
+          roundedRect(ctx, -w / 2, -h / 2, w, h, 3 * scale);
+          ctx.fill();
+          roundedRect(ctx, -w / 2, -h / 2, w, h, 3 * scale);
+          ctx.stroke();
+        }
+
+        ctx.rotate(-(m.rotate || 0) * Math.PI / 180);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#111820";
+        ctx.font = `700 ${Math.max(18, 17 * scale)}px Arial`;
+        ctx.fillText(String(m.order), 0, -10 * scale);
+        ctx.font = `650 ${Math.max(13, 12 * scale)}px Arial`;
+        ctx.fillText(m.truck ? `T-${m.truck}` : "Truck", 0, 8 * scale);
+        if (m.mpa) {
+          ctx.fillStyle = "#394654";
+          ctx.font = `600 ${Math.max(11, 10 * scale)}px Arial`;
+          ctx.fillText(`${m.mpa} MPa`, 0, 24 * scale);
+        }
+        ctx.restore();
+      });
+    }
+
+    function exportMarkedImage() {
+      if (!currentJob) return;
+      const canvas = document.createElement("canvas");
+      const width = currentJob.imageWidth || 1200;
+      const height = currentJob.imageHeight || 800;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      const finish = () => {
+        drawMarkersOnCanvas(ctx, width, height);
+        canvas.toBlob(blob => {
+          downloadBlob(blob, makeFileName("marked_mud_map", "png"), "image/png");
+          toast("Marked map exported");
+        });
+      };
+
+      if (currentJob.imageData) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0, width, height);
+          finish();
+        };
+        img.src = currentJob.imageData;
+      } else {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = "#e5e7eb";
+        for (let x = 0; x < width; x += 50) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+        }
+        for (let y = 0; y < height; y += 50) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+        finish();
+      }
+    }
+
+    function openPrintableTable() {
+      if (!currentJob) return;
+
+      const rows = (currentJob.markers || []).map(m => `
+        <tr>
+          <td>${m.order}</td>
+          <td>${escapeHtml(SHAPES[m.type]?.name || m.type)}${m.freeform ? " (freeform)" : ""}</td>
+          <td>${escapeHtml(m.truck || "")}</td>
+          <td>${escapeHtml(m.timeIn || "")}</td>
+          <td>${escapeHtml(m.timeOut || "")}</td>
+          <td>${m.mpa ? escapeHtml(m.mpa) + " MPa" : ""}</td>
+          <td>${escapeHtml(m.notes || "")}</td>
+        </tr>
+      `).join("");
+
+      const content = document.getElementById("printTableContent");
+      content.innerHTML = `
+        <h1>${escapeHtml(currentJob.name || "Concrete Truck Register")}</h1>
+        <p>${escapeHtml([currentJob.project, currentJob.area, currentJob.date].filter(Boolean).join(" · "))}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Type</th>
+              <th>Truck</th>
+              <th>Time In</th>
+              <th>Time Out</th>
+              <th>MPa</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>${rows || `<tr><td colspan="7">No trucks recorded.</td></tr>`}</tbody>
+        </table>
+      `;
+
+      const overlay = document.getElementById("printTableOverlay");
+      overlay.classList.add("active");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+
+    function closePrintableTable() {
+      const overlay = document.getElementById("printTableOverlay");
+      overlay.classList.remove("active");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+
+    function exportBackup() {
+      if (!currentJob) return;
+      downloadBlob(JSON.stringify(currentJob, null, 2), makeFileName("mud_map_backup", "json"), "application/json");
+      toast("Backup exported");
+    }
+
+    document.getElementById("backupInput").addEventListener("change", async event => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (!data || typeof data !== "object") throw new Error("Invalid backup");
+        data.id = data.id || uid();
+        data.updatedAt = new Date().toISOString();
+        await dbPut(data);
+        await renderHome();
+        toast("Backup imported");
+      } catch (error) {
+        console.error(error);
+        toast("Could not import backup");
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    function toggleMapOnlyMode() {
+      mapOnlyMode = !mapOnlyMode;
+      workScreen.classList.toggle("map-only", mapOnlyMode);
+      setTimeout(() => applyCanvasDisplaySize(currentJob), 50);
+    }
+
+    function exitMapOnlyMode() {
+      mapOnlyMode = false;
+      workScreen.classList.remove("map-only");
+    }
+
+    function pointInsideRect(x, y, rect, pad) {
+      return x >= rect.left - pad && x <= rect.right + pad &&
+             y >= rect.top - pad && y <= rect.bottom + pad;
+    }
+
+    function touchesInsideSelectedMarker(touches) {
+      const el = document.querySelector("#mapCanvas .marker.selected");
+      if (!el || touches.length < 2) return false;
+      const rect = el.getBoundingClientRect();
+      const pad = 90;
+      const touchArray = Array.from(touches);
+      const midpoint = {
+        x: (touchArray[0].clientX + touchArray[1].clientX) / 2,
+        y: (touchArray[0].clientY + touchArray[1].clientY) / 2
+      };
+
+      return pointInsideRect(midpoint.x, midpoint.y, rect, pad) ||
+             touchArray.some(t => pointInsideRect(t.clientX, t.clientY, rect, pad));
+    }
+
+    mapScroll.addEventListener("touchstart", event => {
+      if (event.touches.length === 2) {
+        canvasTapState = null;
+        const [a, b] = event.touches;
+        const distance = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        const selected = findMarker(selectedMarkerId);
+
+        if (selected && touchesInsideSelectedMarker(event.touches)) {
+          pushHistory();
+          pinchState = {
+            mode: "resize-marker",
+            markerId: selected.id,
+            startDistance: distance,
+            startW: selected.w || 60,
+            startH: selected.h || 60,
+            dirty: false
+          };
+        } else {
+          pinchState = {
+            mode: "zoom-map",
+            startDistance: distance,
+            startZoom: mapZoom
+          };
+        }
+      }
+    }, { passive: true });
+
+    mapScroll.addEventListener("touchmove", event => {
+      if (event.touches.length === 2 && pinchState) {
+        event.preventDefault();
+        const [a, b] = event.touches;
+        const distance = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+        const factor = distance / Math.max(pinchState.startDistance, 1);
+
+        if (pinchState.mode === "resize-marker") {
+          const marker = findMarker(pinchState.markerId);
+          if (!marker) return;
+          marker.w = Math.max(18, Math.round(pinchState.startW * factor));
+          marker.h = Math.max(24, Math.round(pinchState.startH * factor));
+          pinchState.dirty = true;
+          renderMarkers();
+          renderTruckCards();
+          return;
+        }
+
+        const oldZoom = mapZoom;
+        mapZoom = clamp(pinchState.startZoom * factor, .6, 3);
+        if (Math.abs(mapZoom - oldZoom) > .001) {
+          applyZoom(true, { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }, oldZoom);
+        }
+      }
+    }, { passive: false });
+
+    mapScroll.addEventListener("touchend", event => {
+      if (event.touches.length < 2) {
+        if (pinchState && currentJob) saveCurrentJob(false);
+        pinchState = null;
+      }
+    });
+
+    mapScroll.addEventListener("touchcancel", () => {
+      if (pinchState && currentJob) saveCurrentJob(false);
+      pinchState = null;
+      canvasTapState = null;
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentJob) applyCanvasDisplaySize(currentJob);
+    });
+
+    async function boot() {
+      try {
+        await initDB();
+        document.getElementById("newDate").value = todayISO();
+        await renderHome();
+      } catch (error) {
+        console.error(error);
+        document.getElementById("jobList").innerHTML = `<div class="empty-state">This browser could not open local storage.</div>`;
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
